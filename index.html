@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>他人軸セルフチェック診断｜KOMO</title>
+<style>
+  :root{
+    --bg:#F0EEF0;
+    --surface:#FFFFFF;
+    --ink:#2E2B35;
+    --ink-soft:#6B6873;
+    --ink-faint:#9C99A3;
+    --sage:#7C9188;
+    --sage-tint:#E7EDE9;
+    --plum:#A97C8C;
+    --plum-tint:#F3E9EC;
+    --gold:#C99A5B;
+    --gold-tint:#F6EEE0;
+    --rose:#B06B66;
+    --rose-tint:#F5E9E6;
+    --line:#E1DEE3;
+    --warn-bg:#F7EBE7;
+    --warn-ink:#8C5A4A;
+    --font-display:"Hiragino Mincho ProN","YuMincho","Yu Mincho",serif;
+    --font-body:"Hiragino Kaku Gothic ProN","Yu Gothic","YuGothic","Noto Sans JP",sans-serif;
+    --radius:20px;
+    --band-accent:var(--sage);
+    --band-tint:var(--sage-tint);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--font-body);
+    line-height:1.85;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+    padding:28px 14px 60px;
+  }
+  .wrap{max-width:480px;margin:0 auto;}
+  .brandline{
+    text-align:center;
+    font-size:11px;
+    letter-spacing:.22em;
+    color:var(--ink-faint);
+    margin-bottom:10px;
+    font-family:var(--font-body);
+  }
+  .progress{
+    display:flex;
+    gap:6px;
+    margin-bottom:22px;
+    opacity:0;
+    height:0;
+    overflow:hidden;
+    transition:opacity .3s ease;
+  }
+  .progress.show{opacity:1;height:auto;margin-bottom:22px;}
+  .progress .seg{
+    flex:1;
+    height:4px;
+    border-radius:3px;
+    background:var(--line);
+    overflow:hidden;
+  }
+  .progress .seg span{
+    display:block;
+    height:100%;
+    width:0%;
+    background:var(--sage);
+    transition:width .4s ease;
+  }
+  .progress-label{
+    text-align:center;
+    font-size:12px;
+    color:var(--ink-soft);
+    letter-spacing:.05em;
+    margin:-14px 0 20px;
+  }
+  .card{
+    background:var(--surface);
+    border-radius:var(--radius);
+    padding:34px 26px;
+    box-shadow:0 1px 2px rgba(46,43,53,.04), 0 12px 32px -18px rgba(46,43,53,.28);
+    animation:fadeIn .45s ease;
+  }
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+  @media (prefers-reduced-motion: reduce){
+    .card{animation:none;}
+    *{transition-duration:0.001ms !important;}
+  }
+
+  /* ---- Intro ---- */
+  .eyebrow{
+    font-size:12px;
+    letter-spacing:.14em;
+    color:var(--plum);
+    font-weight:700;
+    margin-bottom:10px;
+  }
+  h1.title{
+    font-family:var(--font-display);
+    font-size:26px;
+    line-height:1.6;
+    margin:0 0 18px;
+    font-weight:600;
+    letter-spacing:.02em;
+  }
+  .lead{
+    font-size:15px;
+    color:var(--ink-soft);
+    margin-bottom:22px;
+  }
+  .meta-row{
+    display:flex;
+    gap:10px;
+    margin-bottom:26px;
+    flex-wrap:wrap;
+  }
+  .meta-pill{
+    font-size:12px;
+    color:var(--ink-soft);
+    background:var(--bg);
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:6px 12px;
+  }
+  .intro-divider{
+    height:1px;
+    background:var(--line);
+    margin:30px 0 24px;
+  }
+  .axis-box{
+    background:var(--bg);
+    border-radius:14px;
+    padding:16px 18px;
+    margin-bottom:26px;
+    font-size:13.5px;
+    color:var(--ink-soft);
+  }
+  .axis-box strong{color:var(--ink);}
+  .axis-box ul{margin:8px 0 0;padding-left:1.1em;}
+  .axis-box li{margin-bottom:3px;}
+
+  /* ---- Buttons ---- */
+  .btn{
+    display:block;
+    width:100%;
+    text-align:center;
+    padding:16px 20px;
+    border-radius:999px;
+    border:none;
+    font-family:var(--font-body);
+    font-size:15.5px;
+    font-weight:700;
+    letter-spacing:.03em;
+    cursor:pointer;
+    transition:transform .15s ease, box-shadow .15s ease, opacity .15s ease;
+    text-decoration:none;
+  }
+  .btn:active{transform:scale(.98);}
+  .btn-primary{
+    background:var(--plum);
+    color:#fff;
+    box-shadow:0 10px 22px -10px rgba(169,124,140,.65);
+  }
+  .btn-primary:disabled{
+    background:var(--line);
+    color:var(--ink-faint);
+    box-shadow:none;
+    cursor:not-allowed;
+  }
+  .btn-primary:focus-visible, .btn-secondary:focus-visible, .pill input:focus-visible + label{
+    outline:2px solid var(--sage);
+    outline-offset:2px;
+  }
+  .btn-secondary{
+    background:transparent;
+    color:var(--ink-soft);
+    border:1px solid var(--line);
+    margin-top:12px;
+  }
+  .btn-row{margin-top:8px;}
+
+  /* ---- Question screen ---- */
+  .cat-eyebrow{
+    font-size:12px;
+    color:var(--plum);
+    font-weight:700;
+    letter-spacing:.1em;
+    margin-bottom:6px;
+  }
+  h2.cat-title{
+    font-family:var(--font-display);
+    font-size:20px;
+    font-weight:600;
+    margin:0 0 26px;
+    line-height:1.6;
+  }
+  .q-block{margin-bottom:30px;}
+  .q-block:last-of-type{margin-bottom:8px;}
+  .q-num{
+    font-size:12px;
+    color:var(--ink-faint);
+    margin-bottom:6px;
+    letter-spacing:.05em;
+  }
+  .q-text{
+    font-size:15.5px;
+    color:var(--ink);
+    margin-bottom:14px;
+  }
+  .pill-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+  }
+  .pill input{
+    position:absolute;
+    opacity:0;
+    width:1px;height:1px;
+  }
+  .pill label{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    font-size:13px;
+    color:var(--ink-soft);
+    background:var(--bg);
+    border:1.5px solid var(--line);
+    border-radius:12px;
+    padding:11px 6px;
+    cursor:pointer;
+    transition:all .15s ease;
+    min-height:44px;
+    line-height:1.4;
+  }
+  .pill input:checked + label{
+    background:var(--sage-tint);
+    border-color:var(--sage);
+    color:var(--ink);
+    font-weight:700;
+  }
+  /* ---- Result ---- */
+  .band-eyebrow{
+    text-align:center;
+    font-size:12px;
+    letter-spacing:.14em;
+    color:var(--band-accent);
+    font-weight:700;
+    margin-bottom:6px;
+  }
+  .safety-box{
+    display:flex;
+    gap:10px;
+    background:var(--warn-bg);
+    color:var(--warn-ink);
+    border-radius:14px;
+    padding:16px 18px;
+    font-size:13px;
+    margin-bottom:24px;
+    line-height:1.85;
+  }
+  .safety-box .mark{
+    flex:0 0 auto;
+    width:20px;height:20px;
+    border-radius:50%;
+    border:1.6px solid var(--warn-ink);
+    display:flex;align-items:center;justify-content:center;
+    font-size:12px;font-weight:700;
+    margin-top:1px;
+  }
+  .badge-wrap{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    margin-bottom:6px;
+  }
+  .badge-ring{
+    width:132px;height:132px;
+    border-radius:50%;
+    background:var(--band-tint);
+    border:2px solid var(--band-accent);
+    display:flex;align-items:center;justify-content:center;
+    margin-bottom:16px;
+    overflow:hidden;
+    position:relative;
+  }
+  .badge-photo{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+  }
+  .badge-icon-fallback{
+    position:absolute;
+    top:0;left:0;right:0;bottom:0;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .badge-icon-fallback svg{
+    width:72px;height:72px;
+    color:var(--band-accent);
+    stroke:currentColor;
+    fill:none;
+    stroke-width:4;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+  }
+  .type-no{
+    font-size:11px;
+    color:var(--ink-faint);
+    letter-spacing:.14em;
+    text-align:center;
+  }
+  h2.type-name{
+    font-family:var(--font-display);
+    font-size:25px;
+    font-weight:600;
+    text-align:center;
+    margin:2px 0 22px;
+  }
+  .section{margin-bottom:24px;}
+  .section-title{
+    font-size:12.5px;
+    font-weight:700;
+    color:var(--ink);
+    letter-spacing:.06em;
+    margin-bottom:10px;
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .section-title::before{
+    content:"";
+    width:6px;height:6px;
+    border-radius:50%;
+    background:var(--band-accent);
+    display:inline-block;
+  }
+  .body-text{font-size:14.5px;color:var(--ink);}
+  .strength-list{list-style:none;margin:0;padding:0;}
+  .strength-list li{
+    font-size:14.5px;
+    color:var(--ink);
+    padding-left:18px;
+    position:relative;
+    margin-bottom:8px;
+  }
+  .strength-list li::before{
+    content:"";
+    position:absolute;left:0;top:9px;
+    width:6px;height:6px;
+    border-radius:50%;
+    background:var(--band-accent);
+  }
+  .message-quote{
+    font-family:var(--font-display);
+    font-size:15.5px;
+    line-height:2;
+    color:var(--ink);
+    border-left:2.5px solid var(--band-accent);
+    padding-left:16px;
+  }
+  .disclaimer{
+    font-size:11.5px;
+    color:var(--ink-faint);
+    border-top:1px solid var(--line);
+    padding-top:16px;
+    margin:28px 0 0;
+  }
+  .consent-note{
+    font-size:12px;
+    color:var(--ink-faint);
+    line-height:1.85;
+    margin:6px 0 20px;
+  }
+  .divider{
+    height:1px;background:var(--line);
+    margin:32px 0;
+  }
+  .toggle-btn{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    width:100%;
+    background:var(--bg);
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:13px 18px;
+    font-family:var(--font-body);
+    font-size:13.5px;
+    color:var(--ink-soft);
+    cursor:pointer;
+    transition:background .15s ease;
+  }
+  .toggle-btn:hover{background:var(--band-tint);}
+  .toggle-btn .toggle-chevron{
+    color:var(--band-accent);
+    font-size:11px;
+  }
+  .toggle-content{
+    margin-top:24px;
+  }
+  .footer-title{
+    font-family:var(--font-display);
+    font-size:19px;
+    font-weight:600;
+    text-align:center;
+    margin:0 0 16px;
+  }
+  .footer-p{font-size:14px;color:var(--ink-soft);margin-bottom:16px;}
+  .footer-list{margin:0 0 16px;padding-left:1.2em;font-size:14px;color:var(--ink-soft);}
+  .footer-list li{margin-bottom:5px;}
+  .cta-box{
+    background:var(--bg);
+    border-radius:16px;
+    padding:22px 20px;
+    margin-top:6px;
+  }
+  .cta-box .footer-p:last-child{margin-bottom:0;}
+  .restart-wrap{text-align:center;margin-top:26px;}
+  .restart-link{
+    background:none;border:none;
+    font-family:var(--font-body);
+    font-size:13px;
+    color:var(--ink-faint);
+    text-decoration:underline;
+    cursor:pointer;
+    padding:8px;
+  }
+  .page-footer{
+    text-align:center;
+    font-size:10.5px;
+    letter-spacing:.2em;
+    color:var(--ink-faint);
+    margin-top:26px;
+  }
+  .visually-hidden{
+    position:absolute; width:1px; height:1px;
+    overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brandline">KOMO ・ 他人軸セルフチェック診断</div>
+  <div class="progress" id="progress"></div>
+  <div class="progress-label" id="progressLabel" style="display:none;"></div>
+  <div class="card" id="app" role="main" aria-live="polite"></div>
+</div>
+
+<!-- 動物アイコン定義(共通) -->
+<svg style="display:none" aria-hidden="true">
+<defs>
+
+<symbol id="ic-sparrow" viewBox="0 0 100 100">
+  <ellipse cx="52" cy="60" rx="28" ry="22"/>
+  <circle cx="28" cy="42" r="15"/>
+  <circle cx="24" cy="40" r="2.2" stroke="none" fill="currentColor"/>
+  <path d="M15 44 L4 41 L16 48 Z" stroke="none" fill="currentColor"/>
+  <path d="M58 50 Q82 44 84 60 Q86 72 64 68 Z"/>
+  <path d="M40 80 L32 92 M52 82 L52 94 M64 80 L72 92"/>
+</symbol>
+
+<symbol id="ic-dog" viewBox="0 0 100 100">
+  <path d="M27 32 Q10 42 15 66"/>
+  <path d="M73 32 Q90 42 85 66"/>
+  <circle cx="50" cy="58" r="27"/>
+  <circle cx="41" cy="54" r="2.6" stroke="none" fill="currentColor"/>
+  <circle cx="59" cy="54" r="2.6" stroke="none" fill="currentColor"/>
+  <path d="M46 64 L54 64 L50 68 Z" stroke="none" fill="currentColor"/>
+  <path d="M50 68 L50 72"/>
+  <path d="M40 76 q10 6 20 0"/>
+  <path d="M56 73 q7 8 2 17"/>
+</symbol>
+
+<symbol id="ic-penguin" viewBox="0 0 100 100">
+  <path d="M50 14 C30 14 21 40 23 60 C25 82 36 92 50 92 C64 92 75 82 77 60 C79 40 70 14 50 14 Z"/>
+  <path d="M37 38 C34 58 34 76 43 87 C48 90 52 90 57 87 C66 76 66 58 63 38"/>
+  <circle cx="43" cy="46" r="2.2" stroke="none" fill="currentColor"/>
+  <circle cx="57" cy="46" r="2.2" stroke="none" fill="currentColor"/>
+  <path d="M46 52 L54 52 L50 58 Z" stroke="none" fill="currentColor"/>
+  <path d="M23 58 Q13 64 17 76"/>
+  <path d="M77 58 Q87 64 83 76"/>
+  <path d="M41 91 L36 97"/>
+  <path d="M59 91 L64 97"/>
+</symbol>
+
+<symbol id="ic-turtle" viewBox="0 0 100 100">
+  <ellipse cx="54" cy="56" rx="32" ry="25"/>
+  <path d="M54 31 L54 81 M29 43 L79 43 M29 69 L79 69 M39 32 L39 80 M69 32 L69 80"/>
+  <circle cx="19" cy="52" r="10"/>
+  <circle cx="16" cy="49" r="1.8" stroke="none" fill="currentColor"/>
+  <path d="M31 74 Q26 84 15 84"/>
+  <path d="M31 38 Q26 28 15 28"/>
+</symbol>
+
+<symbol id="ic-owl" viewBox="0 0 100 100">
+  <path d="M31 30 L23 12"/>
+  <path d="M69 30 L77 12"/>
+  <path d="M28 32 Q50 20 72 32"/>
+  <circle cx="50" cy="56" r="27"/>
+  <circle cx="39" cy="53" r="10.5"/>
+  <circle cx="61" cy="53" r="10.5"/>
+  <circle cx="39" cy="53" r="3" stroke="none" fill="currentColor"/>
+  <circle cx="61" cy="53" r="3" stroke="none" fill="currentColor"/>
+  <path d="M47 63 L53 63 L50 69 Z" stroke="none" fill="currentColor"/>
+  <path d="M25 70 Q18 80 27 90"/>
+  <path d="M75 70 Q82 80 73 90"/>
+</symbol>
+
+<symbol id="ic-meerkat" viewBox="0 0 100 100">
+  <ellipse cx="50" cy="74" rx="17" ry="20"/>
+  <circle cx="37" cy="29" r="6"/>
+  <circle cx="63" cy="29" r="6"/>
+  <circle cx="50" cy="38" r="20"/>
+  <circle cx="43" cy="35" r="2.4" stroke="none" fill="currentColor"/>
+  <circle cx="57" cy="35" r="2.4" stroke="none" fill="currentColor"/>
+  <path d="M47 44 L53 44 L50 48 Z" stroke="none" fill="currentColor"/>
+  <path d="M35 68 Q24 72 24 86"/>
+  <path d="M65 68 Q76 72 76 86"/>
+</symbol>
+
+<symbol id="ic-beaver" viewBox="0 0 100 100">
+  <path d="M62 72 Q86 66 86 82 Q86 92 66 88 Z"/>
+  <circle cx="42" cy="52" r="27"/>
+  <circle cx="24" cy="33" r="8"/>
+  <circle cx="48" cy="26" r="8"/>
+  <circle cx="34" cy="49" r="2.4" stroke="none" fill="currentColor"/>
+  <circle cx="50" cy="47" r="2.4" stroke="none" fill="currentColor"/>
+  <path d="M30 58 Q38 66 46 60" />
+  <rect x="33" y="61" width="6" height="9" rx="1.5" stroke="none" fill="currentColor"/>
+</symbol>
+
+<symbol id="ic-crane" viewBox="0 0 100 100">
+  <path d="M40 88 Q30 70 42 52 Q50 40 40 22"/>
+  <circle cx="38" cy="18" r="9"/>
+  <circle cx="35" cy="15" r="1.8" stroke="none" fill="currentColor"/>
+  <circle cx="46" cy="15" r="3" stroke="none" fill="var(--rose)"/>
+  <path d="M44 16 L58 12"/>
+  <path d="M40 88 Q20 88 16 100"/>
+  <path d="M40 88 Q40 76 40 100"/>
+  <path d="M50 60 Q66 58 70 44"/>
+</symbol>
+
+<symbol id="ic-ant" viewBox="0 0 100 100">
+  <circle cx="24" cy="60" r="12"/>
+  <circle cx="50" cy="55" r="15"/>
+  <circle cx="76" cy="52" r="11"/>
+  <path d="M36 58 L38 56 M63 53 L65 51"/>
+  <path d="M76 41 L70 24 M76 41 L82 24"/>
+  <circle cx="70" cy="49" r="1.8" stroke="none" fill="currentColor"/>
+  <path d="M18 62 L4 56 M18 66 L4 70 M28 70 L18 82"/>
+  <path d="M44 62 L34 74 M56 62 L60 76"/>
+</symbol>
+
+<symbol id="ic-carthorse" viewBox="0 0 100 100">
+  <path d="M30 90 Q24 60 32 40 Q38 18 56 16 Q74 16 76 32 Q78 44 66 50 L72 56"/>
+  <path d="M40 20 Q46 8 56 10"/>
+  <circle cx="60" cy="32" r="2.4" stroke="none" fill="currentColor"/>
+  <path d="M34 62 L54 62"/>
+  <path d="M38 72 L30 80 M46 78 L40 88"/>
+</symbol>
+
+<symbol id="ic-chameleon" viewBox="0 0 100 100">
+  <ellipse cx="46" cy="58" rx="26" ry="17"/>
+  <circle cx="30" cy="46" r="9"/>
+  <circle cx="30" cy="46" r="3.4" stroke="none" fill="currentColor"/>
+  <circle cx="60" cy="44" r="9"/>
+  <circle cx="60" cy="44" r="3.4" stroke="none" fill="currentColor"/>
+  <path d="M70 62 Q86 60 88 74 Q90 86 78 82 Q86 78 78 72"/>
+  <path d="M30 72 L20 82 M42 76 L38 88"/>
+</symbol>
+
+<symbol id="ic-cow" viewBox="0 0 100 100">
+  <path d="M30 26 Q24 12 14 14 M70 26 Q76 12 86 14"/>
+  <ellipse cx="34" cy="34" rx="10" ry="7"/>
+  <ellipse cx="66" cy="34" rx="10" ry="7"/>
+  <circle cx="50" cy="56" r="28"/>
+  <circle cx="39" cy="50" r="2.6" stroke="none" fill="currentColor"/>
+  <circle cx="61" cy="50" r="2.6" stroke="none" fill="currentColor"/>
+  <ellipse cx="50" cy="68" rx="14" ry="10"/>
+  <circle cx="44" cy="68" r="1.6" stroke="none" fill="currentColor"/>
+  <circle cx="56" cy="68" r="1.6" stroke="none" fill="currentColor"/>
+</symbol>
+
+<symbol id="ic-rabbit" viewBox="0 0 100 100">
+  <path d="M38 46 Q30 10 40 6 Q48 8 44 46"/>
+  <path d="M62 46 Q70 10 60 6 Q52 8 56 46"/>
+  <circle cx="50" cy="62" r="26"/>
+  <circle cx="41" cy="58" r="3" stroke="none" fill="currentColor"/>
+  <circle cx="59" cy="58" r="3" stroke="none" fill="currentColor"/>
+  <path d="M47 68 L53 68 L50 72 Z" stroke="none" fill="currentColor"/>
+  <path d="M50 72 Q50 78 44 80 M50 72 Q50 78 56 80"/>
+</symbol>
+
+<symbol id="ic-elephant" viewBox="0 0 100 100">
+  <circle cx="47" cy="46" r="24"/>
+  <path d="M24 34 Q10 34 12 50 Q14 62 26 58"/>
+  <path d="M70 34 Q84 34 82 50 Q80 62 68 58"/>
+  <circle cx="40" cy="42" r="2.4" stroke="none" fill="currentColor"/>
+  <path d="M44 56 Q40 76 30 84 Q24 88 26 92"/>
+</symbol>
+
+<symbol id="ic-swan" viewBox="0 0 100 100">
+  <ellipse cx="48" cy="76" rx="30" ry="15"/>
+  <path d="M60 74 Q78 66 76 40 Q74 22 58 22 Q46 22 48 34 Q50 42 60 40"/>
+  <circle cx="70" cy="26" r="2.2" stroke="none" fill="currentColor"/>
+  <path d="M76 28 L86 24 L78 32 Z" stroke="none" fill="currentColor"/>
+</symbol>
+
+<symbol id="ic-migratorybird" viewBox="0 0 100 100">
+  <path d="M50 46 Q30 20 6 30 Q26 34 34 48 Q14 50 8 66 Q28 56 40 58"/>
+  <path d="M50 46 Q70 20 94 30 Q74 34 66 48 Q86 50 92 66 Q72 56 60 58"/>
+  <circle cx="50" cy="48" r="6"/>
+  <circle cx="50" cy="46" r="1.6" stroke="none" fill="currentColor"/>
+</symbol>
+
+<symbol id="ic-fawn" viewBox="0 0 100 100">
+  <path d="M40 34 Q34 18 24 16 M60 34 Q66 18 76 16"/>
+  <circle cx="50" cy="52" r="22"/>
+  <path d="M50 74 Q40 90 30 92 M50 74 Q60 90 70 92"/>
+  <circle cx="42" cy="49" r="2.4" stroke="none" fill="currentColor"/>
+  <circle cx="58" cy="49" r="2.4" stroke="none" fill="currentColor"/>
+  <circle cx="34" cy="58" r="1.6" stroke="none" fill="var(--gold)"/>
+  <circle cx="66" cy="60" r="1.6" stroke="none" fill="var(--gold)"/>
+  <circle cx="50" cy="66" r="1.6" stroke="none" fill="var(--gold)"/>
+</symbol>
+
+<symbol id="ic-bee" viewBox="0 0 100 100">
+  <circle cx="50" cy="28" r="13"/>
+  <circle cx="45" cy="26" r="2" stroke="none" fill="currentColor"/>
+  <circle cx="55" cy="26" r="2" stroke="none" fill="currentColor"/>
+  <path d="M44 18 L36 6 M56 18 L64 6"/>
+  <ellipse cx="50" cy="68" rx="22" ry="27"/>
+  <path d="M30 54 L70 54 M28 65 L72 65 M28 76 L72 76 M30 87 L70 87"/>
+  <path d="M28 42 Q6 30 12 52 Q16 62 32 54"/>
+  <path d="M72 42 Q94 30 88 52 Q84 62 68 54"/>
+</symbol>
+
+<symbol id="ic-hermitcrab" viewBox="0 0 100 100">
+  <path d="M60 30 Q84 34 82 58 Q80 78 58 78 Q66 62 58 46 Q52 34 60 30 Z"/>
+  <path d="M50 46 Q50 30 60 30 M50 54 Q50 40 62 40"/>
+  <circle cx="26" cy="60" r="12"/>
+  <circle cx="22" cy="57" r="1.8" stroke="none" fill="currentColor"/>
+  <path d="M16 68 L6 76 M18 72 L10 82"/>
+  <path d="M36 66 L44 74"/>
+</symbol>
+
+<symbol id="ic-whale" viewBox="0 0 100 100">
+  <path d="M10 54 Q10 30 42 30 Q78 30 82 50 Q84 60 74 62 L78 74 Q66 70 60 62 Q40 66 20 60 Q10 58 10 54 Z"/>
+  <circle cx="30" cy="46" r="2.2" stroke="none" fill="currentColor"/>
+  <path d="M46 22 L46 12 M42 20 L40 12 M50 20 L52 12"/>
+  <path d="M82 52 Q94 46 96 34 Q92 46 82 48"/>
+</symbol>
+
+</defs>
+</svg>
+
+<script>
+(function(){
+  "use strict";
+
+  // ==== 予約ボタンの遷移先: LINE公式アカウント誘導(メッセージ事前入力)方式 ====
+  // 「予約する」ボタンを押すと、公式LINEのトーク画面が開き、下記メッセージが
+  // 入力欄にあらかじめ入力された状態になります(送信自体はユーザーがタップして行います)。
+  // LINE側で"完全一致のキーワード応答"を設定しておくと、送信された瞬間に自動返信されます。
+  //
+  // 【設定手順】
+  // 1. LINE Official Account Manager(https://manager.line.biz/)にログイン
+  // 2. 画面右上の「設定」→左メニュー「アカウント設定」→「LINE ID」欄で
+  //    ベーシックID(@から始まるID。今回いただいたhttps://lin.ee/ZxObXElと同じアカウントのもの)を確認し、
+  //    下のLINE_OA_IDに差し替える(lin.eeの短縮URLそのものはここでは使えません)
+  // 3. 管理画面ホーム→「応答メッセージ」→作成→応答タイプ「キーワード応答」を選択し、
+  //    キーワードに下のLINE_PREFILL_MESSAGEと"完全に同じ文言"を登録→返信したい自動応答文を設定→利用開始
+  //    (完全一致判定のため、キーワードと事前入力メッセージは1文字も違わないようにしてください)
+  // 4. 「設定」→「応答設定」→「チャット」の応答方法が"チャットのみ"になっていると自動応答が動かないため、
+  //    「チャット+応答メッセージ」または「応答メッセージのみ」になっているか確認
+  var LINE_OA_ID = "@289zooid";
+  var LINE_PREFILL_MESSAGE = "人生再スタート作戦会議について聞きたいです";
+
+  function buildLineMessageUrl(){
+    return "https://line.me/R/oaMessage/" + encodeURIComponent(LINE_OA_ID) + "/?" + encodeURIComponent(LINE_PREFILL_MESSAGE);
+  }
+
+  // ==== 回答データ収集設定(Googleスプレッドシート) ====
+  // 「診断結果へ」がクリックされた瞬間に、年齢・パートナー・婚歴・20問の回答・診断結果(総合点/期/タイプ)を
+  // 自動でGoogleスプレッドシートに1行ずつ追記します。無料・自分のGoogleアカウントの範囲内で完結し、
+  // たまったデータはスプレッドシートのままでも、CSVやxlsxとしてダウンロードしてこちらに渡していただければ
+  // そのまま集計・分析もできます。
+  //
+  // ※以前はPOST方式でしたが、Apps ScriptのWebアプリはPOSTを内部でリダイレクトする際に
+  // 本文(送信データ)が失われたりCORSでブロックされたりすることがあるため、
+  // その影響を受けないGET方式(画像ビーコン)に変更しています。
+  //
+  // 【準備手順(初回のみ、5分程度)】
+  // 1. Googleスプレッドシートを新規作成する(シート名は任意。中のシート名は「回答」のままでOK、
+  //    存在しなければ自動で作られます)
+  // 2. メニュー「拡張機能」→「Apps Script」を開き、中身を全て消してから下記のコードだけを貼り付けて保存
+  //    (下の "APPS_SCRIPT_CODE_START" と "APPS_SCRIPT_CODE_END" という行はコピー範囲の目印です。
+  //     この2行と、行頭の // は含めずに、間の中身だけをコピーしてください)
+  //
+  // ---- APPS_SCRIPT_CODE_START ----
+  /*
+  function doGet(e) {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = ss.getSheetByName("回答") || ss.insertSheet("回答");
+    if (sheet.getLastRow() === 0) {
+      var headers = ["タイムスタンプ","年齢","パートナー","婚歴","総合点","期","現れ方カテゴリ","タイプNo","タイプ名"];
+      for (var i = 1; i <= 20; i++) headers.push("Q" + i);
+      sheet.appendRow(headers);
+    }
+    var p = e.parameter;
+    var answers = {};
+    try { answers = JSON.parse(p.answers || "{}"); } catch (err) {}
+    var row = [p.timestamp, p.age, p.partner, p.marriage, p.totalScore, p.bandName, p.category, p.typeNo, p.typeName];
+    for (var i = 1; i <= 20; i++) row.push(answers[i] !== undefined ? answers[i] : "");
+    sheet.appendRow(row);
+    return ContentService.createTextOutput(JSON.stringify({status:"ok"})).setMimeType(ContentService.MimeType.JSON);
+  }
+  */
+  // ---- APPS_SCRIPT_CODE_END ----
+  //
+  // 3. 右上「デプロイ」→「新しいデプロイ」→種類の選択で「ウェブアプリ」を選択
+  //    「アクセスできるユーザー」は必ず「全員」に設定し、デプロイする
+  //    (以前すでにデプロイ済みの場合は「デプロイを管理」→編集→バージョン「新バージョン」で必ず再デプロイしてください。
+  //     コードを保存しただけでは、公開中のURLには反映されません)
+  // 4. 発行された「ウェブアプリのURL」(https://script.google.com/macros/s/.../exec の形)をコピーし、
+  //    下のSHEET_WEBHOOK_URLに貼り付ける
+  var SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyK8tuGQ0xyrwgyqAgdW2_UVfUPI3uLHm1U2v-053iAQ2_sEb38yNGqGTcVoTp2uac/exec";
+
+  function sendResultToSheet(payload){
+    if(!SHEET_WEBHOOK_URL || SHEET_WEBHOOK_URL.indexOf("your-deployment-id") > -1) return; // 未設定の間は何もしない
+    try{
+      var params = new URLSearchParams();
+      params.set("timestamp", payload.timestamp || "");
+      params.set("age", payload.age || "");
+      params.set("partner", payload.partner || "");
+      params.set("marriage", payload.marriage || "");
+      params.set("totalScore", payload.totalScore != null ? payload.totalScore : "");
+      params.set("bandName", payload.bandName || "");
+      params.set("category", payload.category || "");
+      params.set("typeNo", payload.typeNo != null ? payload.typeNo : "");
+      params.set("typeName", payload.typeName || "");
+      params.set("answers", JSON.stringify(payload.answers || {}));
+      // 画像ビーコン方式: <img>のsrc読み込みはCORS制約を受けないため、GETリクエストが確実に届く
+      var beacon = new Image();
+      beacon.src = SHEET_WEBHOOK_URL + "?" + params.toString();
+    }catch(err){
+      console.error("スプレッドシートへの送信処理でエラーが発生しました:", err);
+    }
+  }
+
+  // ==== 動物イラスト差し替え設定 ====
+  // このHTMLファイルと同じ階層に "animals" フォルダを作り、下記20種類のファイル名で
+  // 正方形の画像(推奨: 400x400px程度, PNG/JPG/WebPいずれも可)を入れると自動的にそちらが表示されます。
+  // ファイルが無い場合は、既存のシンプルな線画アイコンがそのまま表示されます(壊れた画像アイコンは出ません)。
+  // 例: animals/sparrow.png, animals/dog.png ...
+  //
+  // 【ファイル名一覧(icon key → タイプ名)】
+  //  sparrow.png=気づかいスズメ  dog.png=世話好きイヌ  penguin.png=きちんとペンギン
+  //  turtle.png=マイペースカメ  owl.png=振り返りフクロウ  meerkat.png=見張りミーアキャット
+  //  beaver.png=がんばりビーバー  crane.png=優等生ツル  chameleon.png=空気色カメレオン
+  //  cow.png=反芻する牛  rabbit.png=おびえウサギ  elephant.png=背負いこみゾウ
+  //  ant.png=役割を守る働きアリ  swan.png=自分色を忘れた白鳥  migratorybird.png=同じ道を巡る渡り鳥
+  //  fawn.png=震える子鹿  bee.png=巣を守り続ける働き蜂  carthorse.png=働き続ける馬車馬
+  //  hermitcrab.png=殻に隠れたヤドカリ  whale.png=光を探す迷いクジラ
+  var ANIMAL_IMAGE_DIR = "animals/";
+  var ANIMAL_IMAGE_EXT = ".png";
+
+  var CATEGORIES = [
+    {key:"A", title:"相手の機嫌や反応に振り回される"},
+    {key:"B", title:"自分の気持ちより相手を優先する"},
+    {key:"C", title:"「こうあるべき」に縛られている"},
+    {key:"D", title:"自分の本音や感情が分からない"},
+    {key:"E", title:"同じような人間関係を繰り返している"}
+  ];
+
+  // 同点タイブレークの最終基準: E > D > C > B > A
+  var CATEGORY_PRIORITY = ["E","D","C","B","A"];
+
+  var OPTIONS = [
+    {v:0,label:"ほとんどない"},
+    {v:1,label:"ときどきある"},
+    {v:2,label:"よくある"},
+    {v:3,label:"ほぼいつもある"}
+  ];
+
+  var AGE_OPTIONS = [
+    {v:"30s",label:"30代"},
+    {v:"40s",label:"40代"},
+    {v:"50s",label:"50代"},
+    {v:"60s",label:"60代"},
+    {v:"other",label:"その他"}
+  ];
+
+  var PARTNER_OPTIONS = [
+    {v:"yes",label:"あり"},
+    {v:"no",label:"なし"}
+  ];
+
+  var MARRIAGE_OPTIONS = [
+    {v:"yes",label:"あり"},
+    {v:"no",label:"なし"}
+  ];
+
+  var QUESTIONS = [
+    {id:1,cat:"A",text:"相手の機嫌が悪いと、「私が何か悪いことをしたのではないか」と不安になる。"},
+    {id:2,cat:"A",text:"相手に嫌われたり、見放されたりすることを考えると、自分の意見を言えなくなる。"},
+    {id:3,cat:"A",text:"相手から連絡や返事がないと、理由を何度も考え続けてしまう。"},
+    {id:4,cat:"A",text:"相手が怒ったり不機嫌になったりしないように、言葉や行動を慎重に選んでいる。"},
+    {id:5,cat:"B",text:"本当は嫌でも、頼まれると断れないことが多い。"},
+    {id:6,cat:"B",text:"自分が疲れていたり苦しかったりしても、相手の事情を優先してしまう。"},
+    {id:7,cat:"B",text:"自分がどうしたいかより、「相手がどう思うか」を基準に決めることが多い。"},
+    {id:8,cat:"B",text:"相手のために我慢することが、思いやりや愛情だと思っている。"},
+    {id:9,cat:"C",text:"妻、母親、娘、会社員など、自分の立場にふさわしく振る舞わなければならないと感じる。"},
+    {id:10,cat:"C",text:"つらくても、「もっと頑張るべき」「弱音を吐いてはいけない」と自分に言い聞かせる。"},
+    {id:11,cat:"C",text:"周囲から「いい人」「しっかりした人」と思われるように振る舞ってしまう。"},
+    {id:12,cat:"C",text:"自分の幸せを優先すると、わがまま、無責任、冷たい人だと思われそうで怖い。"},
+    {id:13,cat:"D",text:"「本当はどうしたいの?」と聞かれても、すぐに答えられない。"},
+    {id:14,cat:"D",text:"悲しい、悔しい、腹が立つと感じても、その感情を打ち消そうとする。"},
+    {id:15,cat:"D",text:"相手の気持ちはよく分かるのに、自分の気持ちはよく分からない。"},
+    {id:16,cat:"D",text:"何かを選ぶとき、自分の望みより「正しい答え」を探してしまう。"},
+    {id:17,cat:"E",text:"今度こそ違うと思っていたのに、気づくと以前と似たような苦しさを感じる関係になっている。"},
+    {id:18,cat:"E",text:"傷つけられたり理不尽な扱いを受けたりしても、「相手にも事情がある」と考えて離れられない。"},
+    {id:19,cat:"E",text:"過去にも、今と似たような苦しい人間関係を経験したことがある。"},
+    {id:20,cat:"E",text:"「もう同じことを繰り返したくない」と思っているのに、どう変えればよいか分からない。"}
+  ];
+
+  var BANDS = {
+    b1:{min:0,max:12,name:"自分感覚キープ期",accent:"sage",
+      overview:"他人の気持ちを大切にしながらも、自分の考えや感情を比較的認識できている状態です。ただし、特定の相手や場面では、知らないうちに自分を後回しにしている可能性があります。点数だけで判断せず、2点または3点をつけた質問を見直してみてください。そこに、今のあなたが無理をしている場所が隠れているかもしれません。",
+      strengthsLabel:"あなたの強み", cautionLabel:"気をつけたいこと", safety:false},
+    b2:{min:13,max:27,name:"他人優先習慣期",accent:"gold",
+      overview:"自分の気持ちよりも、相手の期待や状況を優先することが習慣になり始めている状態です。まだ自分の本音に気づく力は残っています。今の段階で立ち止まることで、他人軸が深く定着するのを防ぎやすくなります。",
+      strengthsLabel:"あなたの強み", cautionLabel:"気をつけたいこと", safety:false},
+    b3:{min:28,max:43,name:"他人軸定着期",accent:"plum",
+      overview:"自分の人生よりも、相手の機嫌、期待、価値観を優先する生き方が定着している可能性があります。自分の本音が見えにくくなり、理不尽な状況にいても「私が変わればよい」と考えやすい状態です。",
+      strengthsLabel:"あなたの強み", cautionLabel:"今の課題・今必要なこと", safety:true},
+    b4:{min:44,max:60,name:"自分感覚迷子期",accent:"rose",
+      overview:"自分の気持ちよりも、相手の機嫌や期待、「こうあるべき」を長い間優先し続けてきた可能性があります。これは、あなたが弱いからではありません。その環境の中で生き抜くために、自分の感情を後回しにする方法を身につけてきた結果です。今は、一人で大きな決断を急ぐよりも、安心できる場所で、自分の感情と現実の状況を整理することが大切です。",
+      strengthsLabel:"あなたが身につけてきた力", cautionLabel:"今の課題・今必要なこと", safety:true}
+  };
+
+  var SAFETY_TEXT = "もしあなたが今、特定の相手から暴言や高圧的な態度を受けている、経済的な自由を制限されている、「離れたら何をされるか分からない」という恐怖があるなど、身の安全や生活そのものに関わる状況にあるなら、この診断結果だけで一人で抱え込まないでください。警察相談専用電話(#9110)や配偶者暴力相談支援センター、お住まいの自治体の相談窓口など、専門機関に相談することを強くおすすめします。";
+
+  var TYPES = [
+    {no:1,band:"b1",cat:"A",icon:"sparrow",name:"気づかいスズメタイプ",
+      state:"あなたは周囲の空気をよく読み、相手の変化にすぐ気づける人です。ただし、大切な人や立場が上の人を前にすると、相手の反応を優先しやすい傾向があります。",
+      strengths:["相手の小さな変化に気づける","場の空気を乱さない配慮ができる","人間関係を丁寧に築ける"],
+      caution:"「相手の機嫌に気づくこと」と「相手の機嫌に責任を持つこと」は別です。相手が不機嫌だからといって、必ずしもあなたが悪いわけではありません。相手の機嫌が気になったとき、心の中で「これは私の問題?それとも相手の問題?」と問いかけてみてください。",
+      message:"あなたの気づかいは、大切な長所です。その優しさを、相手だけでなく自分にも向けられるようになると、もっと安心して人と関われるようになります。"},
+    {no:2,band:"b1",cat:"B",icon:"dog",name:"世話好きイヌタイプ",
+      state:"あなたは、困っている人を見ると自然に手を差し伸べられる人です。ただ、特定の相手に対しては、疲れていても無理をして応えようとすることがあるかもしれません。",
+      strengths:["人を支える力がある","誠実で責任感が強い","信頼されやすい"],
+      caution:"相手を助けることと、自分を犠牲にすることは同じではありません。あなたが無理をし続けなければ維持できない関係には、見直す余地があります。何かを頼まれたとき、すぐに「いいよ」と答えず、一度考える時間を取りましょう。",
+      message:"あなたが休んでも、断っても、優しさがなくなるわけではありません。自分を守りながら誰かを支えることが、本当の意味で長く続く優しさです。"},
+    {no:3,band:"b1",cat:"C",icon:"penguin",name:"きちんとペンギンタイプ",
+      state:"あなたは、役割や約束を大切にし、物事をきちんと進められる人です。一方で、妻・母親・娘・会社員などの役割を強く意識する場面では、自分の気持ちより「正しさ」を優先することがあるかもしれません。",
+      strengths:["ルールや約束を守れる","責任感がある","周囲から信頼されやすい"],
+      caution:"「正しい選択」が、必ずしも「あなたが幸せになる選択」とは限りません。何かを決めるとき、「私が“すべき”と思っていること」と「私が本当は“したい”と思っていること」を分けて考えてみましょう。",
+      message:"あなたは、役割を果たすためだけに生きているのではありません。「ちゃんとすること」と同じくらい、「自分が心地よく生きること」も大切にしてよいのです。"},
+    {no:4,band:"b1",cat:"D",icon:"turtle",name:"マイペースカメタイプ",
+      state:"あなたは普段、自分のペースを比較的保てています。ただ、感情が大きく揺れる出来事が起きたときには、気持ちを言葉にするより、いったん心の中にしまい込む傾向があるかもしれません。",
+      strengths:["落ち着いて考えられる","感情に流されにくい","自分のペースを守れる"],
+      caution:"感情をすぐに言葉にできないことは問題ではありません。ただし、「分からないからなかったことにする」が続くと、本音が置き去りになります。一日の終わりに「今日うれしかったこと」「今日嫌だったこと」を書いてみましょう。",
+      message:"あなたの気持ちは、急いで答えを出さなくても、ゆっくり待てば姿を見せてくれます。自分のペースで、自分の声を聞いていきましょう。"},
+    {no:5,band:"b1",cat:"E",icon:"owl",name:"振り返りフクロウタイプ",
+      state:"あなたは過去の経験を振り返り、「次は同じことを繰り返したくない」と考えられる人です。ただし、過去の原因を考えすぎると、「なぜあのとき」という思考から抜け出しにくくなることがあります。",
+      strengths:["経験から学べる","物事を深く考えられる","自分を客観視できる"],
+      caution:"原因を理解することは大切ですが、原因探しだけでは未来は変わりません。過去を振り返ったあとに、必ず「次に同じ違和感を感じたら、私は何を選びたい?」を自分に問いかけてください。",
+      message:"過去を理解することは、過去にとどまるためではありません。これからの選択を変えるために、経験を使っていきましょう。"},
+
+    {no:6,band:"b2",cat:"A",icon:"meerkat",name:"見張りミーアキャットタイプ",
+      state:"あなたは、相手の表情、声、連絡の頻度、場の空気を常に確認しているような状態です。自分が楽しんでいるときでも、相手が不機嫌になるとすぐに気持ちを切り替えて相手を優先してしまうことがありそうです。",
+      strengths:["周囲の変化を素早く察知できる","トラブルを未然に防ごうとできる","危険や違和感への感度が高い"],
+      caution:"相手を観察することに意識を使いすぎて、自分が今どう感じているか分からなくなり始めています。相手の様子が気になったら、行動する前に「今、相手に実際に何が起きている?」「私は何を想像している?」「私は今、何を感じている?」の順で確認してください。",
+      message:"相手の感情を先回りして管理しなくても、あなたは安全でいてよいのです。まずは、相手を見る時間と同じだけ、自分の心を見る時間を作りましょう。"},
+    {no:7,band:"b2",cat:"B",icon:"beaver",name:"がんばりビーバータイプ",
+      state:"あなたは、自分が動けば場がうまく回ると考え、誰よりも頑張る人です。周囲からは頼れる人に見えますが、内心では「どうして私ばかり」と感じることも増えているかもしれません。",
+      strengths:["行動力がある","人を支える力が高い","責任を持って最後まで取り組める"],
+      caution:"助けることが習慣になり、助けを求めることが苦手になっている可能性があります。今抱えていることを「私が本当にする必要があること」「相手本人がするべきこと」「誰かに頼めること」の3つに分けてみてください。",
+      message:"あなたが全部引き受けなくても、物事は進みます。人に任せることは、無責任ではありません。自分の人生を守るための大切な選択です。"},
+    {no:8,band:"b2",cat:"C",icon:"crane",name:"優等生ツルタイプ",
+      state:"あなたは、周囲から期待される役割をきれいに果たそうとする人です。「いい妻」「いい母親」「きちんとした社会人」であろうとし、弱音や不満を見せないようにしているかもしれません。",
+      strengths:["高い基準を持って行動できる","周囲の期待に応える力がある","丁寧で信頼されやすい"],
+      caution:"「人からどう見られるか」が判断基準になり、自分の望みが後回しになり始めています。「誰にも評価されなくても、私はこれを選びたいか?」と問いかけてください。答えが「いいえ」なら、その行動は期待に応えるためだけのものかもしれません。",
+      message:"期待に応えられない日があっても、あなたの価値は下がりません。自分の気持ちを尊重することは、わがままではありません。"},
+    {no:9,band:"b2",cat:"D",icon:"chameleon",name:"空気色カメレオンタイプ",
+      state:"あなたは、相手や場所に合わせて自分の振る舞いを変えることが得意です。その一方で、一人になったときに「本当の私はどれだろう」と、自分が何を好きなのか分からなくなることがあるかもしれません。",
+      strengths:["適応力が高い","相手に合わせて柔軟に対応できる","多様な人と関われる"],
+      caution:"周囲に合わせることが自然になりすぎて、自分の本音を確認する前に行動している可能性があります。「今日は何を食べたい?」「本当は引き受けたい?断りたい?」など、小さな選択で自分の希望を口にしてみましょう。",
+      message:"環境に合わせられることは、あなたの才能です。これからは、周囲に合わせながらも、自分の色を消さない方法を身につけていきましょう。"},
+    {no:10,band:"b2",cat:"E",icon:"cow",name:"反芻する牛タイプ",
+      state:"あなたは、苦しい出来事が起きるたびに、その原因や意味を何度も考え続ける傾向があります。今度こそ違うと思っていたのに、気づけば以前と似たような苦しさを感じている——そんな感覚に心当たりがあるのではないでしょうか。",
+      strengths:["問題を理解しようとする力がある","深く考えられる","変わりたいという意欲がある"],
+      caution:"考えることで問題を解決しようとしていますが、思考が同じ場所を回り続け、具体的な行動に移れなくなっています。紙を「今の私に変えられること」「今の私には変えられないこと」の2つに分けて書き、変えられることの中から最も小さな行動を1つ選びましょう。",
+      message:"考え続けているのは、あなたが弱いからではありません。同じ苦しみをもう味わいたくないからです。これからは、考えるだけでなく、小さく選び直すことを始めましょう。"},
+
+    {no:11,band:"b3",cat:"A",icon:"rabbit",name:"おびえウサギタイプ",
+      state:"あなたは、相手の機嫌が変わることに強い不安を感じている可能性があります。「怒らせないこと」「嫌われないこと」が、日々の行動を決める大きな基準になっています。",
+      strengths:["危険や変化を敏感に察知できる","相手を慎重に観察できる","関係を守ろうと努力できる"],
+      caution:"自分が安心できるかどうかを、相手の反応に預けている状態です。相手が穏やかなら安心し、不機嫌なら自分を責めるため、心が休まりにくくなっています。今必要なのは、相手の感情と自分の責任の境界線を作ることです。相手が怒っていることと、あなたが悪いことは同じではありません。不安を感じたとき、すぐに謝る前に「今、私は怖いと感じている。だからといって、私が悪いと決まったわけではない」と心の中で唱えてみてください。",
+      message:"あなたは、相手を怒らせないために生きなくてよいのです。安心は、相手の機嫌を整えることで得るものではなく、自分を守る選択を積み重ねて作るものです。"},
+    {no:12,band:"b3",cat:"B",icon:"elephant",name:"背負いこみゾウタイプ",
+      state:"あなたは、家族や職場の問題を自分の責任として抱え込みやすい人です。長い間頑張ってきたため周囲からは「強い人」と思われているかもしれませんが、内側ではもう限界に近づいている可能性があります。",
+      strengths:["大きな責任を引き受けられる","忍耐力がある","困難な状況でも踏ん張れる"],
+      caution:"あなたが頑張るほど、相手が自分で責任を取る機会が減っているかもしれません。「支えること」が「相手の問題まで背負うこと」に変わっています。今必要なのは、自分の責任と相手の責任を分けることです。誰かのために行動する前に「相手から本当に頼まれたことか」「私がしなければならないことか」「これをすると私は苦しくならないか」を確認してみてください。",
+      message:"あなたが荷物を下ろしても、誰かを裏切ったことにはなりません。これからは、他人の人生を背負う力ではなく、自分の人生を守る力を使っていきましょう。"},
+    {no:13,band:"b3",cat:"C",icon:"ant",name:"役割を守る働きアリタイプ",
+      state:"あなたは、「自分の役割を果たさなければならない」という強い思いを持っています。妻・母親・娘・社員だからという理由で、苦しくても簡単には立ち止まれません。",
+      strengths:["責任を放り出さない","継続力がある","与えられた役割を丁寧に果たせる"],
+      caution:"「役割を果たせない自分には価値がない」と感じ始めている可能性があります。休む、断る、離れるといった選択に強い罪悪感が伴います。今必要なのは、役割と自分自身を分けることです。あなたは妻や母親や社員である前に、一人の人間です。自分が持っている役割をすべて書き出し、「この役割を外したとき、私はどんな人?」と自分に問いかけてみてください。",
+      message:"あなたの価値は、役に立てるかどうかでは決まりません。役割を果たせない日にも、あなたは大切にされてよい存在です。"},
+    {no:14,band:"b3",cat:"D",icon:"swan",name:"自分色を忘れた白鳥タイプ",
+      state:"あなたは、周囲から見ると落ち着いて人生を進めているように見えるかもしれません。しかし内側では、「私は本当は何がしたいのだろう」と感じている可能性があります。",
+      strengths:["状況に合わせて振る舞える","感情を抑えて冷静に行動できる","苦しいときも平静を保てる"],
+      caution:"感情を抑える力が強くなりすぎて、悲しみ、怒り、望みまで感じにくくなっています。今必要なのは、正解を探す前に感情を感じることです。怒りや悲しみは、大切なものが傷つけられたことを知らせるサインです。一日一回、「私は本当は、＿＿が嫌だった」「私は本当は、＿＿したい」という文章を完成させてみてください。",
+      message:"自分の本音が分からないのは、あなたに本音がないからではありません。長い間、聞く余裕がなかっただけです。少しずつ、あなた自身の声を取り戻していきましょう。"},
+    {no:15,band:"b3",cat:"E",icon:"migratorybird",name:"同じ道を巡る渡り鳥タイプ",
+      state:"あなたは、相手や環境が変わっても、似たような苦しさを経験している可能性があります。そのたびに「今度こそは違う」と頑張ってきたのではないでしょうか。",
+      strengths:["関係を簡単に諦めない","苦しい経験を乗り越えてきた","自分の人生を変えたいという思いがある"],
+      caution:"相手選びだけでなく、関係の中で自分を後回しにするパターンが定着している可能性があります。相手が変わっても、自分の境界線や選択が変わらなければ、似た関係が生まれます。今必要なのは、「なぜこの人を選んだのか」だけでなく「関係の中で私は何を我慢したのか」を振り返ることです。過去の苦しい関係を2〜3つ振り返り、「最初に感じた違和感」「我慢を始めた場面」「言えなかった言葉」の共通点を書き出してみてください。",
+      message:"繰り返してきたことは、あなたの運命ではありません。パターンに気づき、これまでと違う選択を一つずつ増やせば、人生の道は変えられます。"},
+
+    {no:16,band:"b4",cat:"A",icon:"fawn",name:"震える子鹿タイプ",
+      state:"あなたは、相手の表情や声の変化に常に緊張しながら過ごしている可能性があります。相手が穏やかなときでさえ、「次はいつ機嫌が悪くなるだろう」と身構えている可能性があります。",
+      strengths:["危険をいち早く察知する力","相手を刺激しないように行動する力","周囲に合わせて自分を守る力"],
+      caution:"相手の機嫌を保つことが、自分の安全を守る方法になっています。そのため、嫌なことを嫌だと言うことに強い恐怖を感じるかもしれません。今必要なのは、いきなり相手に立ち向かうことではなく、まず自分が怖いと感じていることを認め、安全に気持ちを話せる場所を確保することです。信頼できる人や専門家に、「私は、相手を怒らせないように、いつも緊張して生活しています」という一文から話してみてください。",
+      message:"あなたが安心できないのは、気にしすぎだからとは限りません。あなたの心や身体が、何かを危険だと感じ取っている可能性があります。自分の感覚を否定せず、まず安全を大切にしてください。"},
+    {no:17,band:"b4",cat:"B",icon:"bee",name:"巣を守り続ける働き蜂タイプ",
+      state:"あなたは、自分が苦しくなっても、周囲の人を支え続けてきた可能性があります。誰かのために生きることが当たり前になり、自分の人生に何が残っているのか分からなくなっている可能性があります。",
+      strengths:["人を深く支える力","大きな苦労に耐える力","自分より周囲を優先できる献身性"],
+      caution:"自分を犠牲にすることが、愛情や責任の証明になっています。「助けなければ相手が壊れる」と考え、自分の限界を超えているかもしれません。今必要なのは、相手を支える前に自分の心身を守ることです。あなたが倒れるまで続ける支援は、誰にとっても持続可能ではありません。今日から一つだけ、「自分がしなくてもよいこと」を手放してみてください。",
+      message:"あなたが差し出さなくても、愛情は消えません。あなたの時間、身体、人生も、守られるべき大切なものです。"},
+    {no:18,band:"b4",cat:"C",icon:"carthorse",name:"働き続ける馬車馬タイプ",
+      state:"あなたは、どれほど苦しくても、役割を果たすために立ち続けてきた可能性があります。周囲からは強く見えても、内側では疲れ切っているかもしれません。",
+      strengths:["困難な状況で踏ん張る力","強い責任感","周囲を守るために努力する力"],
+      caution:"「頑張れない自分には価値がない」という感覚が生まれている可能性があります。休むこと、助けを求めることに大きな罪悪感を抱きやすい状態です。今必要なのは、鎧を脱いでも安全な場所を作ることです。頑張ることをやめるのではなく、頑張らなくても受け止めてもらえる経験が必要です。信頼できる人に、「今は励ますよりも、ただ聞いてほしい」と伝えてみてください。",
+      message:"立ち続けてきたあなたは、本当によく頑張りました。これからは、強さを証明するためではなく、自分を守るために休んでよいのです。"},
+    {no:19,band:"b4",cat:"D",icon:"hermitcrab",name:"殻に隠れたヤドカリタイプ",
+      state:"あなたは、自分の感情や本音を心の奥にしまい込み、外側の状況に合わせて生きてきた可能性があります。感情を感じないことで、苦しい状況を乗り越えてきた可能性があります。",
+      strengths:["感情を切り離して行動する力","苦しい状況でも日常を続ける力","心が壊れないように距離を取る力"],
+      caution:"感情を抑えることが長く続き、嫌なこと、好きなこと、望んでいることまで見えにくくなっています。今必要なのは、大きな答えを出すことではなく、身体の感覚や日常の小さな好みから、自分とのつながりを取り戻すことです。一日に一つ、「今、身体のどこが緊張している?」「今日、少しだけ何をしたい?」のどちらかに答えてみてください。",
+      message:"何も感じないことも、あなたを守るために心が選んだ方法かもしれません。無理に感情を掘り起こさなくても大丈夫です。安全を確認しながら、少しずつ自分の感覚に戻っていきましょう。"},
+    {no:20,band:"b4",cat:"E",icon:"whale",name:"光を探す迷いクジラタイプ",
+      state:"あなたは、長い間、同じような苦しい人間関係の中を泳ぎ続けてきた可能性があります。それでも心のどこかでは、「もうこのループを終わらせたい」と強く願っています。",
+      strengths:["何度傷ついても生き抜いてきた力","相手を深く理解しようとする力","人生を諦めず、出口を探す力"],
+      caution:"苦しい関係に慣れすぎて、安心できる関係に違和感を覚える可能性があります。自分を守る選択より、慣れ親しんだ選択を無意識に繰り返している状態です。今必要なのは、過去の原因を一人で考え続けることではなく、これまでの人間関係のパターンや今の現実的な問題を、安心できる環境で一つずつ整理することです。「私がもう二度と繰り返したくないこと」「本当はどんな関係の中で生きたいか」を書き出してみてください。",
+      message:"あなたが同じ苦しみを繰り返してきたのは、幸せになる資格がないからではありません。これまでとは違う選択の仕方を知らなかっただけかもしれません。パターンに気づいた今から、人生の流れは変えられます。あなたはもう、一人で暗い海を泳ぎ続けなくてよいのです。"}
+  ];
+
+  function findType(band, cat){
+    for(var i=0;i<TYPES.length;i++){
+      if(TYPES[i].band===band && TYPES[i].cat===cat) return TYPES[i];
+    }
+    return null;
+  }
+
+  // ==== 状態管理 ====
+  var state = {
+    screen: 0, // 0=intro, 1-5=カテゴリA-E, 6=result
+    answers: {}, // {questionId: value}
+    profile: {age: null, partner: null, marriage: null},
+    resultSubmitted: false
+  };
+
+  var app = document.getElementById("app");
+  var progressEl = document.getElementById("progress");
+  var progressLabelEl = document.getElementById("progressLabel");
+
+  function buildProgress(){
+    progressEl.innerHTML = "";
+    for(var i=0;i<5;i++){
+      var seg = document.createElement("div");
+      seg.className = "seg";
+      var span = document.createElement("span");
+      seg.appendChild(span);
+      progressEl.appendChild(seg);
+    }
+  }
+  buildProgress();
+
+  function updateProgress(){
+    var segs = progressEl.querySelectorAll(".seg span");
+    if(state.screen>=1 && state.screen<=5){
+      progressEl.classList.add("show");
+      progressLabelEl.style.display = "block";
+      progressLabelEl.textContent = "STEP " + state.screen + " / 5";
+      for(var i=0;i<segs.length;i++){
+        segs[i].style.width = (i < state.screen) ? "100%" : "0%";
+      }
+    } else {
+      progressEl.classList.remove("show");
+      progressLabelEl.style.display = "none";
+    }
+  }
+
+  function questionsForCat(catKey){
+    return QUESTIONS.filter(function(q){ return q.cat === catKey; });
+  }
+
+  function allAnsweredInCat(catKey){
+    var qs = questionsForCat(catKey);
+    for(var i=0;i<qs.length;i++){
+      if(typeof state.answers[qs[i].id] === "undefined") return false;
+    }
+    return true;
+  }
+
+  function el(tag, cls, html){
+    var e = document.createElement(tag);
+    if(cls) e.className = cls;
+    if(typeof html !== "undefined") e.innerHTML = html;
+    return e;
+  }
+
+  function escapeHtml(s){
+    return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  }
+
+  // ---- Intro ----
+  function buildPillGrid(options, groupName, currentValue, onChange, columns){
+    var grid = el("div","pill-grid");
+    grid.style.gridTemplateColumns = "repeat(" + (columns || 2) + ", 1fr)";
+    options.forEach(function(opt){
+      var pill = el("div","pill");
+      var inputId = groupName + "_" + opt.v;
+      var input = document.createElement("input");
+      input.type = "radio";
+      input.name = groupName;
+      input.id = inputId;
+      input.value = opt.v;
+      if(currentValue === opt.v) input.checked = true;
+      input.addEventListener("change", function(){ onChange(opt.v); });
+      var label = document.createElement("label");
+      label.setAttribute("for", inputId);
+      label.textContent = opt.label;
+      pill.appendChild(input);
+      pill.appendChild(label);
+      grid.appendChild(pill);
+    });
+    return grid;
+  }
+
+  function updateStartButton(){
+    var btn = document.getElementById("startBtn");
+    if(btn) btn.disabled = !(state.profile.age && state.profile.partner && state.profile.marriage);
+  }
+
+  function renderIntro(){
+    app.innerHTML = "";
+    app.appendChild(el("div","eyebrow","LINE登録特典・セルフチェック"));
+    app.appendChild(el("h1","title","他人軸<br>セルフチェック診断"));
+    app.appendChild(el("p","lead","20の質問から、今のあなたが「相手」と「自分」のどちらを軸に生きているかを確認します。深く考えすぎず、最初に感じた答えを選んでください。"));
+
+    var metaRow = el("div","meta-row");
+    metaRow.appendChild(el("span","meta-pill","全20問"));
+    metaRow.appendChild(el("span","meta-pill","所要時間 約3分"));
+    metaRow.appendChild(el("span","meta-pill","結果はその場で表示"));
+    app.appendChild(metaRow);
+
+    app.appendChild(el("div","intro-divider"));
+    app.appendChild(el("h2","cat-title","診断の前に、まずはあなたについて教えてください"));
+
+    var ageBlock = el("div","q-block");
+    ageBlock.appendChild(el("div","q-text","年齢を教えてください"));
+    ageBlock.appendChild(buildPillGrid(AGE_OPTIONS, "profile_age", state.profile.age, function(v){
+      state.profile.age = v;
+      updateStartButton();
+    }, 3));
+    app.appendChild(ageBlock);
+
+    var partnerBlock = el("div","q-block");
+    partnerBlock.appendChild(el("div","q-text","パートナーの有無を教えてください"));
+    partnerBlock.appendChild(buildPillGrid(PARTNER_OPTIONS, "profile_partner", state.profile.partner, function(v){
+      state.profile.partner = v;
+      updateStartButton();
+    }, 2));
+    app.appendChild(partnerBlock);
+
+    var marriageBlock = el("div","q-block");
+    marriageBlock.appendChild(el("div","q-text","婚歴の有無を教えてください"));
+    marriageBlock.appendChild(buildPillGrid(MARRIAGE_OPTIONS, "profile_marriage", state.profile.marriage, function(v){
+      state.profile.marriage = v;
+      updateStartButton();
+    }, 2));
+    app.appendChild(marriageBlock);
+
+    app.appendChild(el("p","consent-note","ご回答いただく内容(年齢・パートナー・婚歴の有無、質問への回答、診断結果)は、無料相談の際の事前情報共有と、今後のサービス向上のためにのみ使用し、それ以外の目的では使用しません。「診断スタート」を押すと、これに同意いただいたものとします。"));
+
+    var startBtn = el("button","btn btn-primary","診断スタート");
+    startBtn.id = "startBtn";
+    startBtn.disabled = !(state.profile.age && state.profile.partner && state.profile.marriage);
+    startBtn.addEventListener("click", function(){
+      if(!(state.profile.age && state.profile.partner && state.profile.marriage)) return;
+      state.screen = 1;
+      render();
+    });
+    app.appendChild(startBtn);
+
+    app.appendChild(el("p","disclaimer","このチェックは、医学的・心理学的な診断や、病気・障害の判定を目的としたものではありません。現在の自分の考え方、感情、人間関係の傾向を振り返るためのセルフチェックです。"));
+  }
+
+  // ---- カテゴリ画面 ----
+  function renderCategory(idx){
+    var cat = CATEGORIES[idx-1];
+    var qs = questionsForCat(cat.key);
+    app.innerHTML = "";
+    app.appendChild(el("div","cat-eyebrow", cat.key + " ・ " + (idx) + " / 5"));
+    app.appendChild(el("h2","cat-title", escapeHtml(cat.title)));
+
+    qs.forEach(function(q, i){
+      var block = el("div","q-block");
+      block.appendChild(el("div","q-num","Q" + q.id));
+      block.appendChild(el("div","q-text", escapeHtml(q.text)));
+      var grid = el("div","pill-grid");
+      OPTIONS.forEach(function(opt){
+        var pill = el("div","pill");
+        var inputId = "q" + q.id + "_" + opt.v;
+        var input = document.createElement("input");
+        input.type = "radio";
+        input.name = "q" + q.id;
+        input.id = inputId;
+        input.value = opt.v;
+        if(state.answers[q.id] === opt.v) input.checked = true;
+        input.addEventListener("change", function(){
+          state.answers[q.id] = opt.v;
+          updateNextButton(cat.key);
+        });
+        var label = document.createElement("label");
+        label.setAttribute("for", inputId);
+        label.textContent = opt.label;
+        pill.appendChild(input);
+        pill.appendChild(label);
+        grid.appendChild(pill);
+      });
+      block.appendChild(grid);
+      app.appendChild(block);
+    });
+
+    var btnRow = el("div","btn-row");
+    var nextLabel = (idx===5) ? "診断結果へ" : "次へ";
+    var nextBtn = el("button","btn btn-primary", nextLabel);
+    nextBtn.id = "nextBtn";
+    nextBtn.disabled = !allAnsweredInCat(cat.key);
+    nextBtn.addEventListener("click", function(){
+      if(!allAnsweredInCat(cat.key)) return;
+      state.screen = idx + 1;
+      render();
+      window.scrollTo({top:0, behavior:"smooth"});
+    });
+    btnRow.appendChild(nextBtn);
+
+    if(idx>1){
+      var backBtn = el("button","btn btn-secondary","前の質問に戻る");
+      backBtn.addEventListener("click", function(){
+        state.screen = idx - 1;
+        render();
+        window.scrollTo({top:0, behavior:"smooth"});
+      });
+      btnRow.appendChild(backBtn);
+    }
+    app.appendChild(btnRow);
+  }
+
+  function updateNextButton(catKey){
+    var btn = document.getElementById("nextBtn");
+    if(btn) btn.disabled = !allAnsweredInCat(catKey);
+  }
+
+  // ---- 採点 ----
+  function computeResult(){
+    var catTotals = {A:0,B:0,C:0,D:0,E:0};
+    var catThreeCounts = {A:0,B:0,C:0,D:0,E:0};
+    var grand = 0;
+    QUESTIONS.forEach(function(q){
+      var v = state.answers[q.id] || 0;
+      catTotals[q.cat] += v;
+      if(v===3) catThreeCounts[q.cat] += 1;
+      grand += v;
+    });
+
+    var bandKey = "b1";
+    Object.keys(BANDS).forEach(function(k){
+      if(grand >= BANDS[k].min && grand <= BANDS[k].max) bandKey = k;
+    });
+
+    var maxScore = Math.max(catTotals.A, catTotals.B, catTotals.C, catTotals.D, catTotals.E);
+    var candidates = Object.keys(catTotals).filter(function(c){ return catTotals[c]===maxScore; });
+
+    if(candidates.length > 1){
+      var maxThree = Math.max.apply(null, candidates.map(function(c){ return catThreeCounts[c]; }));
+      var narrowed = candidates.filter(function(c){ return catThreeCounts[c]===maxThree; });
+      candidates = narrowed;
+    }
+
+    // 3点回答数のタイブレークでも決まらない場合は、カテゴリ優先順位(E > D > C > B > A)で1つに決定する
+    if(candidates.length > 1){
+      candidates.sort(function(a,b){ return CATEGORY_PRIORITY.indexOf(a) - CATEGORY_PRIORITY.indexOf(b); });
+    }
+
+    return {
+      grand: grand,
+      catTotals: catTotals,
+      bandKey: bandKey,
+      candidates: candidates // candidates[0] が最終的な現れ方タイプ
+    };
+  }
+
+  // ---- 結果画面 ----
+  function renderResult(){
+    var result = computeResult();
+    var band = BANDS[result.bandKey];
+    document.documentElement.style.setProperty; // no-op safeguard
+    var accentVarMap = {sage:"--sage", gold:"--gold", plum:"--plum", rose:"--rose"};
+    var tintVarMap = {sage:"--sage-tint", gold:"--gold-tint", plum:"--plum-tint", rose:"--rose-tint"};
+    document.body.style.setProperty("--band-accent", "var(" + accentVarMap[band.accent] + ")");
+    document.body.style.setProperty("--band-tint", "var(" + tintVarMap[band.accent] + ")");
+
+    app.innerHTML = "";
+    app.appendChild(el("div","band-eyebrow","診断結果"));
+
+    if(band.safety){
+      var safetyBox = el("div","safety-box");
+      var mark = el("div","mark","!");
+      var text = el("div","", escapeHtml(SAFETY_TEXT));
+      safetyBox.appendChild(mark);
+      safetyBox.appendChild(text);
+      app.appendChild(safetyBox);
+    }
+
+    var winnerCat = result.candidates[0];
+    var type = findType(result.bandKey, winnerCat);
+
+    if(!state.resultSubmitted){
+      state.resultSubmitted = true;
+      sendResultToSheet({
+        timestamp: new Date().toISOString(),
+        age: state.profile.age,
+        partner: state.profile.partner,
+        marriage: state.profile.marriage,
+        totalScore: result.grand,
+        bandName: band.name,
+        category: winnerCat,
+        typeNo: type ? type.no : "",
+        typeName: type ? type.name : "",
+        answers: state.answers
+      });
+    }
+
+    if(type){
+      var badgeWrap = el("div","badge-wrap");
+      var ring = el("div","badge-ring");
+      // 画像ファイルが用意されていればそちらを優先表示し、無ければ組み込みのラインアイコンを表示する
+      var img = document.createElement("img");
+      img.className = "badge-photo";
+      img.src = ANIMAL_IMAGE_DIR + type.icon + ANIMAL_IMAGE_EXT;
+      img.alt = type.name;
+      var fallback = document.createElement("div");
+      fallback.className = "badge-icon-fallback";
+      fallback.innerHTML = '<svg><use href="#ic-' + type.icon + '"></use></svg>';
+      fallback.style.display = "none";
+      img.onerror = function(){
+        img.style.display = "none";
+        fallback.style.display = "flex";
+      };
+      ring.appendChild(img);
+      ring.appendChild(fallback);
+      badgeWrap.appendChild(ring);
+      app.appendChild(badgeWrap);
+
+      app.appendChild(el("div","type-no","No. " + String(type.no).padStart(2,"0")));
+      app.appendChild(el("h2","type-name", escapeHtml(type.name)));
+
+      var stateSection = el("div","section");
+      stateSection.appendChild(el("div","body-text", escapeHtml(type.state)));
+      app.appendChild(stateSection);
+
+      var strengthSection = el("div","section");
+      strengthSection.appendChild(el("div","section-title", band.strengthsLabel));
+      var ul = el("ul","strength-list");
+      type.strengths.forEach(function(s){
+        var li = document.createElement("li");
+        li.textContent = s;
+        ul.appendChild(li);
+      });
+      strengthSection.appendChild(ul);
+      app.appendChild(strengthSection);
+
+      var cautionSection = el("div","section");
+      cautionSection.appendChild(el("div","section-title", band.cautionLabel));
+      cautionSection.appendChild(el("div","body-text", escapeHtml(type.caution)));
+      app.appendChild(cautionSection);
+
+      var msgSection = el("div","section");
+      msgSection.appendChild(el("div","section-title","あなたへのメッセージ"));
+      msgSection.appendChild(el("div","message-quote", escapeHtml(type.message)));
+      app.appendChild(msgSection);
+    }
+
+    app.appendChild(el("p","disclaimer","このチェックは、医学的・心理学的な診断や、病気・障害の判定を目的としたものではありません。現在の自分の考え方、感情、人間関係の傾向を振り返るためのセルフチェックです。"));
+
+    app.appendChild(el("div","divider"));
+
+    // ---- ここから先(まとめ・導線)は開閉式にして初期状態は閉じておく ----
+    var toggleContent = document.createElement("div");
+    toggleContent.className = "toggle-content";
+    toggleContent.id = "resultMoreContent";
+    toggleContent.style.display = "none";
+
+    var toggleBtn = document.createElement("button");
+    toggleBtn.className = "toggle-btn";
+    toggleBtn.type = "button";
+    toggleBtn.setAttribute("aria-expanded","false");
+    toggleBtn.setAttribute("aria-controls","resultMoreContent");
+    toggleBtn.innerHTML = '<span class="toggle-chevron">▽</span> この結果について、もっと詳しく';
+    toggleBtn.addEventListener("click", function(){
+      var willOpen = toggleContent.style.display === "none";
+      toggleContent.style.display = willOpen ? "block" : "none";
+      toggleBtn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+      toggleBtn.innerHTML = willOpen
+        ? '<span class="toggle-chevron">△</span> 閉じる'
+        : '<span class="toggle-chevron">▽</span> この結果について、もっと詳しく';
+    });
+    app.appendChild(toggleBtn);
+
+    toggleContent.appendChild(el("div","footer-title","あなたは、もう気づき始めています"));
+    toggleContent.appendChild(el("p","footer-p","大切なのは、これまで無意識に繰り返してきた考え方や行動に、「もしかすると、私は自分の気持ちよりも、相手を優先してきたのかもしれない」と気づくことです。気づいた瞬間から、これまでとは違う選択ができるようになります。"));
+
+    var ctaBox = el("div","cta-box");
+    ctaBox.appendChild(el("div","footer-title","一人で抱え込まず、安心して話せる場所へ"));
+    var list = el("ul","footer-list");
+    ["自分の本音が言葉にならない","気づいたけれど、何から始めればいいか分からない","現実的に何をすればよいか分からない","気持ちは分かったけれど、行動に移すのが怖い"].forEach(function(t){
+      var li = document.createElement("li"); li.textContent = t; list.appendChild(li);
+    });
+    ctaBox.appendChild(list);
+    ctaBox.appendChild(el("p","footer-p","という方へ。「人生再スタート作戦会議」（無料個別セッション）では、あなたがこれまで何を我慢し、今何を感じ、本当はどんな人生を生きたいのかを一緒に整理します。そのうえで、あなた自身に合った「最初の一歩」を、一緒に見つけていきます。"));
+    ctaBox.appendChild(el("p","footer-p","あなたの人生を、誰かに決めてもらうのではなく、あなた自身が選び直すための最初の一歩です。"));
+    var ctaBtn = document.createElement("a");
+    ctaBtn.className = "btn btn-primary";
+    ctaBtn.href = buildLineMessageUrl();
+    ctaBtn.target = "_blank";
+    ctaBtn.rel = "noopener";
+    ctaBtn.textContent = "「人生再スタート作戦会議」を予約する";
+    ctaBox.appendChild(ctaBtn);
+    toggleContent.appendChild(ctaBox);
+
+    var restartWrap = el("div","restart-wrap");
+    var restartBtn = el("button","restart-link","もう一度診断する");
+    restartBtn.addEventListener("click", function(){
+      state.screen = 0;
+      state.answers = {};
+      state.profile = {age: null, partner: null, marriage: null};
+      state.resultSubmitted = false;
+      render();
+      window.scrollTo({top:0, behavior:"smooth"});
+    });
+    restartWrap.appendChild(restartBtn);
+    toggleContent.appendChild(restartWrap);
+
+    toggleContent.appendChild(el("div","page-footer","KOMO"));
+
+    app.appendChild(toggleContent);
+  }
+
+  function render(){
+    updateProgress();
+    if(state.screen===0) renderIntro();
+    else if(state.screen>=1 && state.screen<=5) renderCategory(state.screen);
+    else renderResult();
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
