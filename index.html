@@ -1224,7 +1224,8 @@
     app.innerHTML = "";
     app.appendChild(el("div","band-eyebrow","診断結果"));
 
-    if(band.safety){
+    var showSafety = result.grand >= 44 || (result.grand >= 28 && result.catTotals.E >= 8);
+    if(showSafety){
       var safetyBox = el("div","safety-box");
       var mark = el("div","mark","!");
       var text = el("div","", escapeHtml(SAFETY_TEXT));
